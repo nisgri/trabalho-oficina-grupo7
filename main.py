@@ -83,18 +83,25 @@ def registrar_servico(veiculos: list[dict], servicos: list[dict]) -> dict | None
 
         print("Opção inexistente! Escolha um número válido da lista.")
 
+    hoje = datetime.now().date()
     while True:
         data_entrada = input(
             "Data de entrada (DD/MM/AAAA) [Enter para data de hoje]: "
         ).strip()
         if not data_entrada:
-            data_entrada = datetime.now().strftime("%d/%m/%Y")
+            data_entrada = hoje.strftime("%d/%m/%Y")
             break
         try:
-            datetime.strptime(data_entrada, "%d/%m/%Y")
-            break
+            data_entrada_dt = datetime.strptime(data_entrada, "%d/%m/%Y").date()
         except ValueError:
             print("Data inválida! Use o formato DD/MM/AAAA (ex.: 14/12/2026).")
+            continue
+        if data_entrada_dt < hoje:
+            print(
+                f"Data inválida! A data de entrada não pode ser anterior a hoje ({hoje.strftime('%d/%m/%Y')})."
+            )
+            continue
+        break
 
     novo_servico = {
         "codigo": gerar_proximo_codigo_servico(servicos),
@@ -334,7 +341,7 @@ def finalizar_servico(servicos: list[dict], faturamento_atual: float) -> float:
     status = servico_encontrado["status"].strip().lower()
 
     if status == "em andamento":
-        data_entrada_dt = datetime.strptime(servico_encontrado["data_entrada"], "%d/%m/%Y")
+        data_entrada_dt = datetime.strptime(servico_encontrado["data_entrada"], "%d/%m/%Y").date()
         while True:
             data_encerramento = input(
                 "Digite a data de encerramento (DD/MM/AAAA) [Enter para hoje]: "
@@ -342,7 +349,7 @@ def finalizar_servico(servicos: list[dict], faturamento_atual: float) -> float:
             if not data_encerramento:
                 data_encerramento = datetime.now().strftime("%d/%m/%Y")
             try:
-                data_encerramento_dt = datetime.strptime(data_encerramento, "%d/%m/%Y")
+                data_encerramento_dt = datetime.strptime(data_encerramento, "%d/%m/%Y").date()
             except ValueError:
                 print("Data inválida! Use o formato DD/MM/AAAA.")
                 continue
